@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { Link } from 'react-router'
 import { BuildingDrawing } from '../components/building-drawing.jsx'
+import { useReached } from '../components/use-reached.js'
 
 const lot = 'group relative w-[42vw] max-w-72 shrink-0 snap-start sm:w-auto sm:max-w-none sm:flex-1'
 const name = 'text-xl leading-tight font-semibold group-hover:underline group-hover:underline-offset-4'
@@ -9,23 +10,8 @@ const name = 'text-xl leading-tight font-semibold group-hover:underline group-ho
 // They grow floor by floor when the visitor reaches them.
 export function Street({ projects }) {
   const road = useRef(null)
-  const [isUp, setIsUp] = useState(true)
+  const isUp = useReached(road)
   const total = projects.reduce((sum, { homes }) => sum + homes, 0)
-
-  useEffect(() => {
-    if (road.current.getBoundingClientRect().top < window.innerHeight) return
-    setIsUp(false)
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-        setIsUp(true)
-        observer.disconnect()
-      },
-      { threshold: 0.5 },
-    )
-    observer.observe(road.current)
-    return () => observer.disconnect()
-  }, [])
 
   return (
     <section className="overflow-hidden bg-sky">

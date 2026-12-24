@@ -20,9 +20,9 @@ export const site = {
   // The old site prints "info@iindigolandmark.com" (double i). That domain does
   // not exist, so the correct spelling is used. TO CONFIRM: the mailbox is live.
   email: 'info@indigolandmark.com',
-  // TO CONFIRM: carried over from the old site.
+  // Only Friday is off, as the owner said. TO CONFIRM: 9 am to 5 pm, carried over from the old site.
   // `days` counts from Sunday as 0; `opens` and `closes` are hours of the day in Dhaka.
-  hours: { text: 'Monday to Friday, 9 am to 5 pm', days: [1, 2, 3, 4, 5], opens: 9, closes: 17 },
+  hours: { text: 'Saturday to Thursday, 9 am to 5 pm', days: [0, 1, 2, 3, 4, 6], opens: 9, closes: 17 },
   facebook: 'https://www.facebook.com/indigolandmark/',
 }
 

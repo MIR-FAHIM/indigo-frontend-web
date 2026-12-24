@@ -1,6 +1,9 @@
 // What a land owner can choose on the Land Wanted form.
 export const sqftPerKatha = 720
 
+// The side of a square plot, in feet.
+export const sideOf = (katha) => Math.sqrt(katha * sqftPerKatha)
+
 export const plotSizes = { min: 2, max: 12, step: 0.5, start: 5 }
 
 // `label` for the drawing, `words` for sentences. The largest size also covers bigger plots.

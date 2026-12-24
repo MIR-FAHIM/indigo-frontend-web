@@ -1,6 +1,7 @@
 const tagColours = {
   light: 'border-brick text-brick',
   night: 'border-mist text-mist',
+  indigo: 'border-white text-white',
   leaf: 'border-night text-night',
 }
 

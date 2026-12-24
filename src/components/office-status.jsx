@@ -1,16 +1,9 @@
-import { useSyncExternalStore } from 'react'
 import { officeStatus } from '../config/office-hours.js'
-
-function everyFewSeconds(notify) {
-  const timer = setInterval(notify, 5000)
-  return () => clearInterval(timer)
-}
-const minuteNow = () => Math.floor(Date.now() / 60_000)
-const whileBuilding = () => null
+import { useMinuteNow } from './use-minute-now.js'
 
 // Whether the office is open this minute. Left out of the ready-made HTML, which has no "now".
 export function OfficeStatus() {
-  const minute = useSyncExternalStore(everyFewSeconds, minuteNow, whileBuilding)
+  const minute = useMinuteNow()
   if (minute === null) return <p className="min-h-14" />
   const { isOpen, text, dhakaTime } = officeStatus(minute)
   return (

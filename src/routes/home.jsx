@@ -1,13 +1,14 @@
+import { useState } from 'react'
 import { latest } from '../api/client.js'
 import { getProjects } from '../api/projects.js'
-import { AddressPlate } from '../components/address-plate.jsx'
-import { ButtonLink } from '../components/button.jsx'
-import { HeroBuilding } from '../components/hero-building.jsx'
+import { startingFloor } from '../components/nearest-flat.js'
 import { companyFacts, pageMeta } from '../config/meta.js'
-import { whatsappLink } from '../config/site.js'
-import { FloorFinder } from '../home/floor-finder.jsx'
+import { cutoutOf } from '../home/cutouts.js'
+import { HomeFinder } from '../home/home-finder.jsx'
 import { LandWanted } from '../home/land-wanted.jsx'
-import { WhereWeBuild } from '../home/where-we-build.jsx'
+import { Opening } from '../home/opening.jsx'
+import { PlanVisit } from '../home/plan-visit.jsx'
+import { Rising } from '../home/rising.jsx'
 import { WhyUs } from '../home/why-us.jsx'
 import { image } from '../site-pictures/image.js'
 
@@ -39,51 +40,23 @@ clientLoader.hydrate = true
 
 export default function Home({ loaderData }) {
   const { projects } = loaderData
-  const [featured] = projects
+  // The home that the visitor is looking at, from the opening or the board.
+  const [home, setHome] = useState(() => projects[0] && { slug: projects[0].slug, floor: startingFloor(projects[0]) })
+  const rising = projects.filter((project) => project.construction_progress)
+  const show = (project, floor) => setHome({ slug: project.slug, floor })
 
   return (
     <>
-      <section className="bg-sky">
-        <div className="wrap grid items-end gap-y-10 lg:grid-cols-12">
-          <div className="pt-12 sm:pt-16 lg:col-span-6 lg:self-center lg:py-16">
-            <h1 className="display text-[clamp(2.9rem,7vw,5.6rem)] text-indigo">One home on every floor</h1>
-            <p className="mt-6 max-w-lg text-xl leading-normal">
-              We build apartment buildings in Uttara, Dhaka, where your flat has the whole floor to itself, with light
-              and planted balconies around it.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              {featured ? (
-                <ButtonLink to="#floors">Pick your floor</ButtonLink>
-              ) : (
-                <ButtonLink to="/projects">See our projects</ButtonLink>
-              )}
-              <ButtonLink
-                href={whatsappLink('Hello, I would like to know more about your flats.')}
-                look="outline"
-                icon="chat"
-              >
-                Ask on WhatsApp
-              </ButtonLink>
-            </div>
-            {featured && (
-              <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <AddressPlate address={featured.address} />
-                <p className="leading-snug">
-                  <span className="font-semibold">{featured.name}</span>
-                  <span className="block text-muted">The building in the picture</span>
-                </p>
-              </div>
-            )}
-          </div>
-          <div className="lg:col-span-6 lg:pt-8">
-            <HeroBuilding image={featured?.cover_image ?? frontPicture} />
-          </div>
-        </div>
-      </section>
-
-      {featured && <FloorFinder projects={projects} />}
+      <Opening
+        project={projects.find(cutoutOf)}
+        frontPicture={projects[0]?.cover_image ?? frontPicture}
+        hasHomes={projects.length > 0}
+        onShow={show}
+      />
+      {home && projects.length > 0 && <HomeFinder projects={projects} picked={home} onPick={show} />}
+      {rising.length > 0 && <Rising projects={rising} />}
       <WhyUs />
-      <WhereWeBuild projects={projects} />
+      <PlanVisit projects={projects} />
       <LandWanted projects={projects} />
     </>
   )

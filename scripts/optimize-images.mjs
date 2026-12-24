@@ -10,6 +10,11 @@ const folders = { delera: [480, 800, 1200], hanora: [480, 800, 1200], sofiyaa: [
 // This picture is a phone screenshot; cut off the strip holding an app button.
 const crops = { 'sofiyaa/08': { left: 0, top: 0, width: 1060, height: 1290 } }
 
+// A "-cutout" is a building without its sky, made by hand from the picture of the same name.
+// Home opens with it, under the sky of the moment, so its files are made extra small.
+const isCutout = (key) => key.endsWith('-cutout')
+const cutoutSizes = [480, 640, 800, 1200]
+
 // Extra pictures cut from an original. This one is the dusk view of Sofiyaa, cut so that it
 // lies exactly over the daylight view (05). The Media page fades between the two.
 const cuts = {
@@ -35,13 +40,14 @@ async function optimize(key, file, widths, area) {
   if (area) source = sharp(await source.extract(area).toBuffer())
 
   const { width, height } = await source.metadata()
-  const sizes = [...new Set(widths.map((w) => Math.min(w, width)))]
+  const sizes = [...new Set((isCutout(key) ? cutoutSizes : widths).map((w) => Math.min(w, width)))]
+  const quality = isCutout(key) ? { quality: 68, alphaQuality: 70, effort: 6 } : { quality: 78 }
   await Promise.all(
     sizes.map((w) =>
-      source.clone().resize(w).webp({ quality: 78 }).toFile(path.join(root, 'public/images', `${key}-${w}.webp`)),
+      source.clone().resize(w).webp(quality).toFile(path.join(root, 'public/images', `${key}-${w}.webp`)),
     ),
   )
-  await cutForSharing(source, key, { width, height })
+  if (!isCutout(key)) await cutForSharing(source, key, { width, height })
   manifest[key] = { width, height, sizes }
 }
 

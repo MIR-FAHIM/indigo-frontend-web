@@ -9,14 +9,15 @@ import { SendMessage } from './send-message.jsx'
 import { TextField } from './text-field.jsx'
 import { useMessageForm } from './use-message-form.js'
 
-const blank = { building: '', day: '', time: 'any', text: '', person: blankPerson }
+const blank = { time: 'any', text: '', person: blankPerson }
 
 // Today where the visitor is, as 2026-12-31.
 const today = () => new Date().toLocaleDateString('en-CA')
 
-function Questions({ topic, buildings }) {
+function Questions({ topic, buildings, start }) {
   const [answers, setAnswers] = useState(blank)
-  const enquiry = { ...answers, topic }
+  const { building = start.building ?? '', day = start.day ?? '' } = answers
+  const enquiry = { ...answers, building, day, topic }
   const change = (key) => (value) => setAnswers((current) => ({ ...current, [key]: value }))
   const message = contactMessage(enquiry)
   const { formProps, errors, isOpened, isSaved } = useMessageForm({ message, errors: checkContact(enquiry) })
@@ -69,8 +70,10 @@ function Questions({ topic, buildings }) {
   )
 }
 
-export function ContactForm({ buildings }) {
-  const [topic, setTopic] = useState('flat')
+// `start` holds the topic, building and day picked on the Home page. They count until changed here.
+export function ContactForm({ buildings, start }) {
+  const [chosenTopic, setTopic] = useState(null)
+  const topic = chosenTopic ?? start.topic ?? 'flat'
   return (
     <div className="grid grid-cols-1 gap-10">
       <Choices name="topic" legend="What is it about?" options={contactTopics} value={topic} onChange={setTopic} />
@@ -86,7 +89,7 @@ export function ContactForm({ buildings }) {
       )}
       {/* Kept on the page while hidden, so going back to it keeps what was typed. */}
       <div hidden={topic === 'land'}>
-        <Questions topic={topic === 'land' ? 'flat' : topic} buildings={buildings} />
+        <Questions topic={topic === 'land' ? 'flat' : topic} buildings={buildings} start={start} />
       </div>
     </div>
   )

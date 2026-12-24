@@ -25,7 +25,9 @@ Every page is built into its own HTML file, so any normal web host can serve it.
 | `src/config/uttara-map.js` | Area of the map and the metro stations |
 | `src/routes` | One file per page |
 | `src/home` | The sections of the Home page |
-| `src/projects` | The Ongoing, Handed over and Planned project pages |
+| `src/config/sun.js` | Where the sun stands in Dhaka, for the sky on Home and the sun hours of each home |
+| `src/projects` | The Projects page and the Ongoing, Handed over and Planned project pages |
+| `src/projects/wishes.js` | What visitors can compare on the Projects page |
 | `src/forms` | The Land Wanted and Contact forms |
 | `src/media` | The sections of the Media page |
 | `src/about`, `src/config/company.js` | The sections of the About page, and its story, years and services |
@@ -96,7 +98,10 @@ saves a copy through `POST /messages`. If saving fails, WhatsApp still gets the 
 `src/forms/land-message.js` and `contact-message.js` hold the wording and the checks, and
 `src/forms/use-message-form.js` is the one place that sends.
 
-Home opens the land form with a plot size already set: `/land-wanted?katha=5#plot`.
+Home opens the land form with a plot size already set: `/land-wanted?katha=5#plot`. It opens the contact form with a
+visit already filled in: `/contact?topic=visit&building=Indigo+Delera&day=2026-12-31#write`.
+
+Home offers visits on the next five days in `site.hours.days` (`src/config/site.js`). It does not know public holidays.
 
 ## Media
 
@@ -108,8 +113,15 @@ The picture files are part of this website (`public/images`), and the database h
 That keeps pictures on screen even when the API is off. Photos added in the admin panel are kept by
 Laravel instead, at `/storage`.
 
+On the Projects page a picture is in colour up to the floor that stands today and a line drawing above it. The browser makes
+the drawing from the picture itself (`src/projects/blueprint-lines.jsx`). It needs a floor picture with every floor marked, and
+the floors built, both from the admin panel.
+
 The day and evening pictures of Indigo Sofiyaa are cut to lie exactly over each other. The cut is
 set in `scripts/optimize-images.mjs`. This pair has no screen in the admin panel.
+
+Home opens with Indigo Sofiyaa cut free from its sky (`media/sofiyaa/05-cutout.png`). To open with another building, make
+such a picture, run `npm run images` and add it to `src/home/cutouts.js`. Without one, Home shows the project's cover picture.
 
 ## Privacy page
 

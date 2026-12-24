@@ -5,6 +5,7 @@ import { officePoint, projectPoint } from '../components/map-points.js'
 import { OfficeStatus } from '../components/office-status.jsx'
 import { PageHeader } from '../components/page-header.jsx'
 import { UttaraMap } from '../components/uttara-map.jsx'
+import { contactTopics } from '../config/contact-options.js'
 import { companyFacts, pageMeta } from '../config/meta.js'
 import { site } from '../config/site.js'
 import { ContactForm } from '../forms/contact-form.jsx'
@@ -25,10 +26,23 @@ async function load() {
     buildings: projects.filter(({ status }) => status !== 'handed_over').map(({ name }) => name),
     points: placed.map(projectPoint),
     hasRoughPins: placed.some(({ address }) => !address.precise),
+    start: {},
   }
 }
 export const loader = () => load()
-export const clientLoader = ({ serverLoader }) => latest(load, serverLoader)
+
+// Home links here with a visit planned, as in /contact?topic=visit&building=Indigo+Delera&day=2026-12-31.
+export async function clientLoader({ request, serverLoader }) {
+  const asked = new URL(request.url).searchParams
+  const data = await latest(load, serverLoader)
+  const day = asked.get('day')
+  const start = {
+    topic: contactTopics.find(({ key }) => key === asked.get('topic'))?.key,
+    building: data.buildings.find((name) => name === asked.get('building')),
+    day: /^\d{4}-\d\d-\d\d$/.test(day) && Date.parse(day) > Date.now() - 86_400_000 ? day : undefined,
+  }
+  return { ...data, start }
+}
 clientLoader.hydrate = true
 
 const linkStyle = 'inline-block py-1 text-indigo underline-offset-4 hover:underline'
@@ -43,7 +57,7 @@ function Detail({ name, children }) {
 }
 
 export default function Contact({ loaderData }) {
-  const { buildings, points, hasRoughPins } = loaderData
+  const { buildings, points, hasRoughPins, start } = loaderData
   const [phone] = site.phones
   return (
     <>
@@ -59,11 +73,11 @@ export default function Contact({ loaderData }) {
         </div>
       </PageHeader>
 
-      <section className="wrap grid grid-cols-1 gap-x-16 gap-y-16 py-14 lg:grid-cols-12 lg:py-24">
+      <section id="write" className="wrap grid grid-cols-1 gap-x-16 gap-y-16 py-14 lg:grid-cols-12 lg:py-24">
         <div className="lg:col-span-7">
           <h2 className="display text-4xl text-indigo lg:text-5xl">Write to us</h2>
           <div className="mt-8 max-w-2xl">
-            <ContactForm buildings={buildings} />
+            <ContactForm buildings={buildings} start={start} />
           </div>
         </div>
         <div className="lg:col-span-5">

@@ -1,15 +1,14 @@
 import { latest } from '../api/client.js'
 import { getProjects } from '../api/projects.js'
-import { AddressPlate } from '../components/address-plate.jsx'
-import { ButtonLink } from '../components/button.jsx'
-import { FlatStatusKey } from '../components/floor-stack.jsx'
-import { JumpLinks } from '../components/jump-links.jsx'
 import { SampleTag } from '../components/notes.jsx'
-import { PageHeader } from '../components/page-header.jsx'
-import { ProjectCard } from '../components/project-card.jsx'
 import { pageMeta } from '../config/meta.js'
 import { projectStatuses } from '../config/project-status.js'
-import { ProjectVisual } from '../projects/project-visual.jsx'
+import { BlueprintLines } from '../projects/blueprint-lines.jsx'
+import { canGrow } from '../projects/building-steps.js'
+import { MatchBoard } from '../projects/match-board.jsx'
+import { OngoingCard } from '../projects/ongoing-card.jsx'
+import { OtherStages } from '../projects/other-stages.jsx'
+import { ProjectsOpening } from '../projects/projects-opening.jsx'
 
 export const meta = ({ loaderData }) =>
   pageMeta({
@@ -24,57 +23,35 @@ export const loader = () => load()
 export const clientLoader = ({ serverLoader }) => latest(load, serverLoader)
 clientLoader.hydrate = true
 
-function OngoingGroup({ projects }) {
-  return (
-    <>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-10 gap-y-3">
-        <FlatStatusKey />
-        {projects.some((project) => project.sample_fields.includes('status')) && (
-          <SampleTag>Project status is a sample</SampleTag>
-        )}
-      </div>
-      <div className="mt-8 grid gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-        {projects.map((project, position) => (
-          <ProjectCard key={project.id} project={project} priority={position === 0} />
-        ))}
-      </div>
-    </>
+function Ongoing({ group: { key, label, intro, empty, projects } }) {
+  const isSample = projects.some(({ sample_fields: samples }) =>
+    ['status', 'flats', 'construction_progress'].some((field) => samples.includes(field)),
   )
-}
-
-// One wide row for each project, because its story matters more than its flats.
-function StoryGroup({ projects, action }) {
   return (
-    <div className="mt-10 grid gap-16">
-      {projects.map((project) => (
-        <article key={project.id} className="grid items-center gap-x-16 gap-y-8 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <ProjectVisual
-              project={project}
-              sizes="(min-width: 1024px) 40vw, 60vw"
-              drawingClassName="mx-auto h-[24rem] lg:h-[32rem]"
-              pictureClassName="aspect-[4/5] w-full"
-            />
-          </div>
-          <div className="lg:col-span-7">
-            {project.is_sample && <SampleTag tone="night">Sample project</SampleTag>}
-            <h3 className="display mt-4 text-4xl lg:text-5xl">{project.name}</h3>
-            <p className="mt-4 max-w-lg text-xl leading-normal text-mist">{project.summary}</p>
-            {project.address && <AddressPlate address={project.address} tone="night" className="mt-6" />}
-            <ButtonLink to={`/projects/${project.slug}`} look="leaf" className="mt-7">
-              {action}
-            </ButtonLink>
-          </div>
-        </article>
-      ))}
-    </div>
+    <section id={key} className="wrap py-16 lg:py-24">
+      <BlueprintLines />
+      <div className="grid items-end gap-x-16 gap-y-4 lg:grid-cols-12">
+        <h2 className="display text-5xl text-indigo lg:col-span-5 lg:text-6xl">{label}</h2>
+        <div className="lg:col-span-7">
+          <p className="max-w-2xl text-xl leading-normal">
+            {projects.some(canGrow)
+              ? 'In colour: what stands today. In lines: what comes next. Pull the slider, or tap a floor, to build it.'
+              : projects.length > 0
+                ? intro
+                : empty}
+          </p>
+          {isSample && <SampleTag className="mt-3">Progress and availability are samples</SampleTag>}
+        </div>
+      </div>
+      {projects.length > 0 && (
+        <div className="mt-10 grid gap-x-10 gap-y-16 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3">
+          {projects.map((project) => (
+            <OngoingCard key={project.id} project={project} />
+          ))}
+        </div>
+      )}
+    </section>
   )
-}
-
-const looks = {
-  ongoing: { section: '', title: 'text-indigo', intro: 'text-muted' },
-  handed_over: { section: 'on-night bg-night text-white', title: '', intro: 'text-mist' },
-  planned: { section: 'on-night blueprint bg-indigo text-white', title: '', intro: 'text-mist' },
 }
 
 export default function Projects({ loaderData }) {
@@ -82,22 +59,17 @@ export default function Projects({ loaderData }) {
     ...status,
     projects: loaderData.projects.filter((project) => project.status === status.key),
   }))
+  const [ongoing, ...others] = groups
 
   return (
     <>
-      <PageHeader title="Projects">
-        <JumpLinks links={groups.map(({ key, label, projects }) => ({ id: key, label, count: projects.length }))} />
-      </PageHeader>
-      {groups.map(({ key, label, intro, empty, action, projects }) => (
-        <section key={key} id={key} className={looks[key].section}>
-          <div className="wrap py-14 lg:py-20">
-            <h2 className={`display text-4xl lg:text-5xl ${looks[key].title}`}>{label}</h2>
-            <p className={`mt-2 text-lg ${looks[key].intro}`}>{projects.length > 0 ? intro : empty}</p>
-            {projects.length > 0 &&
-              (key === 'ongoing' ? <OngoingGroup projects={projects} /> : <StoryGroup projects={projects} action={action} />)}
-          </div>
-        </section>
-      ))}
+      <ProjectsOpening
+        projects={loaderData.projects}
+        links={groups.map(({ key, label, projects }) => ({ id: key, label, count: projects.length }))}
+      />
+      <Ongoing group={ongoing} />
+      {ongoing.projects.length > 1 && <MatchBoard projects={ongoing.projects} />}
+      <OtherStages groups={others} />
     </>
   )
 }

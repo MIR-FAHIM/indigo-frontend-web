@@ -1,28 +1,27 @@
 import { useId, useState } from 'react'
 import { ButtonLink } from '../components/button.jsx'
-import { plotSize, plotSizes } from '../config/land-options.js'
+import { plotSize, plotSizes, sideOf } from '../config/land-options.js'
 import { whatsappLink } from '../config/site.js'
-
-// The side of a square plot, as a percentage of the largest one.
-const side = (katha) => `${Math.sqrt(katha / plotSizes.max) * 100}%`
+import { PlotDrawing } from './plot-drawing.jsx'
 
 export function LandWanted({ projects }) {
   const [katha, setKatha] = useState(plotSizes.start)
   const sliderId = useId()
   const example = projects.find((project) => project.plot_size_katha)
   const size = plotSize(katha)
+  const feet = Math.round(sideOf(katha))
 
   return (
     <section className="bg-leaf text-night">
-      <div className="wrap grid items-end gap-x-16 gap-y-10 py-20 lg:grid-cols-12 lg:py-28">
-        <div className="lg:col-span-6 lg:self-end">
-          <h2 className="display text-5xl lg:text-7xl">Own a plot in Uttara?</h2>
+      <div className="wrap grid grid-cols-1 gap-x-16 gap-y-10 py-16 lg:grid-cols-12 lg:py-24">
+        <div className="lg:col-span-5 lg:self-end">
+          <h2 className="display text-5xl lg:text-6xl">Own a plot in Uttara?</h2>
           <p className="mt-5 max-w-lg text-xl leading-normal">
             We are looking for land to build on together with its owner. Set the size of your plot, then draw the rest.
           </p>
         </div>
 
-        <div className="lg:col-span-6 lg:col-start-1">
+        <div className="lg:col-span-5 lg:col-start-1">
           <div className="max-w-lg">
             <label htmlFor={sliderId} className="flex items-baseline justify-between gap-4 text-lg font-semibold">
               My plot is
@@ -41,7 +40,9 @@ export function LandWanted({ projects }) {
               aria-valuetext={size.words}
               className="slider mt-2 w-full"
             />
-            <p className="mt-1">{size.sqft}</p>
+            <p className="mt-1">
+              {size.sqft}. As a square, {size.isLargest ? 'at least' : 'about'} {feet} by {feet} feet.
+            </p>
           </div>
 
           <div className="mt-8 flex flex-wrap gap-3">
@@ -58,31 +59,16 @@ export function LandWanted({ projects }) {
           </div>
         </div>
 
-        {/* The plot drawn to scale, next to one of our own. */}
-        <figure className="row-start-2 lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1">
-          <div className="mx-auto w-full max-w-md">
-            <div className="relative aspect-square">
-              <div
-                className="absolute bottom-0 left-0 bg-white transition-[width,height] duration-300 ease-settle"
-                style={{ width: side(katha), height: side(katha) }}
-              >
-                <span className="absolute bottom-full left-0 mb-1 font-semibold whitespace-nowrap">Your plot</span>
-              </div>
-              {example && (
-                <div
-                  className="absolute bottom-0 left-0 border-2 border-dashed border-night"
-                  style={{ width: side(example.plot_size_katha), height: side(example.plot_size_katha) }}
-                />
-              )}
-            </div>
-            <div className="h-9 bg-night" aria-hidden="true">
-              <div className="h-1/2 border-b-2 border-dashed border-white/70" />
-            </div>
-          </div>
+        <figure className="row-start-2 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:self-center">
+          <PlotDrawing
+            katha={katha}
+            neighbour={example}
+            label={`Drawing of a plot of ${size.words}${example ? `, next to ${example.name}` : ''}`}
+          />
           {example && (
-            <figcaption className="mx-auto mt-3 flex w-full max-w-md items-center gap-2.5">
-              <span className="-mt-1 size-4 shrink-0 border-2 border-dashed border-night" aria-hidden="true" />
-              {example.name} stands on {example.plot_size_katha} katha. Drawn to the same scale.
+            <figcaption className="mt-4 text-base leading-snug sm:text-right">
+              Left: {example.name}, {example.floors} homes on {example.plot_size_katha} katha. A simple drawing, to the
+              same scale.
             </figcaption>
           )}
         </figure>

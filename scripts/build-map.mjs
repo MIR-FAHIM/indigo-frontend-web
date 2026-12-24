@@ -1,4 +1,5 @@
-// Draws public/images/uttara-map.svg from OpenStreetMap data. Run: npm run map
+// Draws public/images/uttara-map.svg from OpenStreetMap data, and uttara-map-night.svg for the
+// model on the Projects page. Run: npm run map
 // Pass saved Overpass JSON files as arguments to skip the download.
 // Map data © OpenStreetMap contributors, ODbL; the site shows this credit.
 import { readFile, writeFile } from 'node:fs/promises'
@@ -118,6 +119,18 @@ for (const element of await loadElements(process.argv.slice(2))) {
   }
 }
 
+// The same map after dark: ground, parks, water, runway, lanes, roads, railway, metro line.
+const nightColours = {
+  '#dfe5f4': '#1d2560',
+  '#cfdf8d': '#3f5a1c',
+  '#a9bbe8': '#0e1338',
+  '#c3cce4': '#333d80',
+  '#f4f6fc': '#303a82',
+  '#ffffff': '#4a56a8',
+  '#8d98c2': '#46508c',
+  '#38449c': '#f6e9ae',
+}
+
 const line = (d, colour, width, extra = '') => `<path d="${d}" stroke="${colour}" stroke-width="${width}"${extra}/>`
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${mapWidth} ${mapHeight}" width="${mapWidth}" height="${mapHeight}">
 <!-- Map data © OpenStreetMap contributors -->
@@ -136,5 +149,8 @@ ${line(layers.metro, '#38449c', 4)}
 </g>
 </svg>
 `
-await writeFile(path.resolve(import.meta.dirname, '../public/images/uttara-map.svg'), svg)
+const images = path.resolve(import.meta.dirname, '../public/images')
+await writeFile(path.join(images, 'uttara-map.svg'), svg)
+const night = svg.replace(/#[0-9a-f]{6}/g, (colour) => nightColours[colour])
+await writeFile(path.join(images, 'uttara-map-night.svg'), night)
 console.log(`Drew the map: ${Math.round(svg.length / 1024)} KB, ${mapWidth}x${mapHeight}`)
