@@ -1,0 +1,240 @@
+{
+  "delera/01": {
+    "width": 1066,
+    "height": 1600,
+    "sizes": [
+      480,
+      800,
+      1066
+    ]
+  },
+  "delera/02": {
+    "width": 1066,
+    "height": 1600,
+    "sizes": [
+      480,
+      800,
+      1066
+    ]
+  },
+  "delera/03": {
+    "width": 1280,
+    "height": 1600,
+    "sizes": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "delera/04": {
+    "width": 1280,
+    "height": 1600,
+    "sizes": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "delera/05": {
+    "width": 1600,
+    "height": 900,
+    "sizes": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "delera/06": {
+    "width": 1235,
+    "height": 1600,
+    "sizes": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "delera/07": {
+    "width": 1280,
+    "height": 1600,
+    "sizes": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "hanora/01": {
+    "width": 853,
+    "height": 1280,
+    "sizes": [
+      480,
+      800,
+      853
+    ]
+  },
+  "hanora/02": {
+    "width": 1280,
+    "height": 720,
+    "sizes": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "hanora/03": {
+    "width": 853,
+    "height": 1280,
+    "sizes": [
+      480,
+      800,
+      853
+    ]
+  },
+  "hanora/04": {
+    "width": 853,
+    "height": 1280,
+    "sizes": [
+      480,
+      800,
+      853
+    ]
+  },
+  "hanora/05": {
+    "width": 853,
+    "height": 1280,
+    "sizes": [
+      480,
+      800,
+      853
+    ]
+  },
+  "hanora/06": {
+    "width": 1280,
+    "height": 720,
+    "sizes": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "hanora/07": {
+    "width": 1280,
+    "height": 720,
+    "sizes": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "sofiyaa/01": {
+    "width": 1050,
+    "height": 1400,
+    "sizes": [
+      480,
+      800,
+      1050
+    ]
+  },
+  "sofiyaa/02": {
+    "width": 1600,
+    "height": 968,
+    "sizes": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "sofiyaa/03": {
+    "width": 1280,
+    "height": 1600,
+    "sizes": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "sofiyaa/04": {
+    "width": 1600,
+    "height": 1043,
+    "sizes": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "sofiyaa/05": {
+    "width": 1066,
+    "height": 1600,
+    "sizes": [
+      480,
+      800,
+      1066
+    ]
+  },
+  "sofiyaa/05-evening": {
+    "width": 734,
+    "height": 1102,
+    "sizes": [
+      480,
+      734
+    ]
+  },
+  "sofiyaa/06": {
+    "width": 1600,
+    "height": 900,
+    "sizes": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "sofiyaa/07": {
+    "width": 1064,
+    "height": 1394,
+    "sizes": [
+      480,
+      800,
+      1064
+    ]
+  },
+  "sofiyaa/08": {
+    "width": 1060,
+    "height": 1290,
+    "sizes": [
+      480,
+      800,
+      1060
+    ]
+  },
+  "team/mir-shahinur-rahaman": {
+    "width": 896,
+    "height": 1067,
+    "sizes": [
+      320,
+      640
+    ]
+  },
+  "team/mojibur-rahaman-sarkar": {
+    "width": 896,
+    "height": 1067,
+    "sizes": [
+      320,
+      640
+    ]
+  },
+  "team/risat-hasan": {
+    "width": 896,
+    "height": 1067,
+    "sizes": [
+      320,
+      640
+    ]
+  },
+  "team/shazzad-hossain-shuvo": {
+    "width": 896,
+    "height": 1067,
+    "sizes": [
+      320,
+      640
+    ]
+  }
+}

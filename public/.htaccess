@@ -1,0 +1,76 @@
+# How the web host (Apache or LiteSpeed, as in cPanel) serves this website.
+# It is copied into build/client with every build. Edit it in public/, not on the host.
+
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+ErrorDocument 404 /__spa-fallback.html
+AddDefaultCharset utf-8
+
+RewriteEngine On
+RewriteBase /
+
+# Leave the host's own security check alone.
+RewriteRule ^\.well-known/ - [L]
+
+# One address: https, without www.
+RewriteCond %{HTTP_HOST} ^www\.indigolandmark\.com$ [NC]
+RewriteRule ^ https://indigolandmark.com%{REQUEST_URI} [R=301,L]
+RewriteCond %{HTTP_HOST} ^indigolandmark\.com$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^ https://indigolandmark.com%{REQUEST_URI} [R=301,L]
+
+# Hidden files, and code that somebody managed to put among the photos.
+RewriteRule (^|/)\. - [F]
+RewriteRule ^storage/.*\.(php\d?|phtml|phar)$ - [F,NC]
+
+# Addresses of the old website. Nobody opens laravel.php by hand either.
+RewriteCond %{THE_REQUEST} \s/(index|laravel)\.php
+RewriteRule ^(index|laravel)\.php$ / [R=301,L]
+RewriteRule ^project/([\w-]+)/?$ /projects/$1 [R=301,L]
+RewriteRule ^(works|product-catagories/.*)/?$ /projects [R=301,L]
+RewriteRule ^services/?$ /about#services [R=301,NE,L]
+RewriteRule ^news/?$ /media [R=301,L]
+RewriteRule ^privacy-policy/?$ /privacy [R=301,L]
+RewriteRule ^wp-sitemap\.xml$ /sitemap.xml [R=301,L]
+
+# No slash at the end.
+RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+# Laravel answers the API, the list for Google, and pages about one project or story.
+RewriteRule ^(api/.*|sitemap\.xml|(projects|media)/[\w-]+)$ laravel.php [L]
+
+# Every other page is a ready-made file.
+RewriteCond %{REQUEST_FILENAME}/index.html -f
+RewriteRule ^(.+)$ $1/index.html [L]
+
+<IfModule mod_dir.c>
+    DirectorySlash Off
+</IfModule>
+
+<IfModule mod_mime.c>
+    AddType image/webp .webp
+    AddType font/woff2 .woff2
+    AddType text/x-script .data
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript text/x-script application/json application/xml image/svg+xml
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Pages are asked for again on every visit. Code and fonts get a new name when they change.
+    <FilesMatch "\.(html|data)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+    <FilesMatch "\.(js|css|woff2)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    <FilesMatch "\.(webp|jpg|png|svg|ico)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+</IfModule>

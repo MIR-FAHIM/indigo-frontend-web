@@ -1,0 +1,2 @@
+# The same line ends everywhere. The web host reads public/.htaccess and public/laravel.php as they are.
+* text=auto eol=lf
